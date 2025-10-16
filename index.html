@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Formato de Inspección IMSS - Limpieza e Higiene</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      max-width: 1400px;
+      margin: auto;
+      background: #f9f9f9;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header img {
+      width: 80px;
+      vertical-align: middle;
+      margin-right: 15px;
+    }
+    .header h1 {
+      display: inline;
+      font-size: 16px;
+      margin: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px;
+      text-align: center;
+    }
+    th {
+      background: #2c5aa0;
+      color: white;
+    }
+    .concepto {
+      background: #b0c4de;
+      text-align: left;
+      padding-left: 10px;
+    }
+    .semanas-header th {
+      background: #6c757d !important;
+      color: white;
+    }
+    .radio-group {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .radio-option {
+      display: inline-flex;
+      align-items: center;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .radio-option input {
+      margin-right: 3px;
+    }
+    .btn {
+      padding: 10px 15px;
+      margin: 5px;
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn:hover { background: #0056b3; }
+    .btn-export { background: #28a745; }
+    .btn-export:hover { background: #218838; }
+    .observations {
+      height: 100px;
+      resize: vertical;
+      padding: 10px;
+      background: #fffacd;
+      border: 1px solid #ccc;
+      font-family: inherit;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .footer-signature {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 30px;
+    }
+    .signature-box {
+      text-align: center;
+      width: 45%;
+    }
+    .percentage {
+      font-weight: bold;
+      text-align: center;
+      font-size: 16px;
+      margin: 15px 0;
+      background: #e9ecef;
+      padding: 10px;
+      border-radius: 5px;
+    }
+    .fecha {
+      background: #fffacd;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/4/4c/Logo_IMSS.png" alt="IMSS">
+    <h1>INSTITUTO MEXICANO DEL SEGURO SOCIAL<br>
+    Dirección de Administración y Evaluación a Delegaciones<br>
+    Coordinación de Infraestructura Inmobiliaria<br>
+    Coordinación Técnica de Proyectos y Conservación de Inmuebles<br>
+    Departamento de limpieza e higiene</h1>
+  </div>
+
+  <!-- Encabezado editable -->
+  <table>
+    <tr>
+      <td><strong>Tipo y N° de Unidad:</strong></td>
+      <td colspan="3" class="editable" contenteditable="true">HOSPITAL GENERAL REGIONAL No.66</td>
+      <td><strong>Localidad:</strong></td>
+      <td colspan="3" class="editable" contenteditable="true">CD JUAREZ</td>
+    </tr>
+    <tr>
+      <td><strong>Servicio:</strong></td>
+      <td colspan="3" class="editable" contenteditable="true"></td>
+      <td><strong>Turno:</strong></td>
+      <td colspan="3" class="editable" contenteditable="true"></td>
+    </tr>
+    <tr>
+      <td><strong>Area:</strong></td>
+      <td colspan="3" class="editable" contenteditable="true"></td>
+      <td><strong>Responsable del Area:</strong></td>
+      <td colspan="3" class="editable" contenteditable="true"></td>
+    </tr>
+  </table>
+
+  <!-- Fechas de inspección -->
+  <table id="inspecciones">
+    <tr class="semanas-header">
+      <th>1ª Inspección Fecha</th>
+      <th>2ª Inspección Fecha</th>
+      <th>3ª Inspección Fecha</th>
+      <th>4ª Inspección Fecha</th>
+      <th>% Promedio</th>
+    </tr>
+    <tr>
+      <td class="fecha" onclick="llenarFecha(this)"></td>
+      <td class="fecha" onclick="llenarFecha(this)"></td>
+      <td class="fecha" onclick="llenarFecha(this)"></td>
+      <td class="fecha" onclick="llenarFecha(this)"></td>
+      <td><span id="avg-percentage">0%</span></td>
+    </tr>
+  </table>
+
+  <!-- Tabla de conceptos con radio buttons -->
+  <table id="tabla-conceptos">
+    <thead>
+      <tr class="semanas-header">
+        <th>Concepto</th>
+        <th>1ª Semana</th>
+        <th>2ª Semana</th>
+        <th>3ª Semana</th>
+        <th>4ª Semana</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Se generará con JavaScript -->
+    </tbody>
+  </table>
+
+  <!-- Observaciones -->
+  <div style="margin-top: 20px;">
+    <strong>OBSERVACIONES:</strong><br>
+    <textarea id="observaciones" class="observations" placeholder="Escribe tus observaciones aquí..."></textarea>
+  </div>
+
+  <!-- Porcentaje final -->
+  <div class="percentage">
+    Porcentaje de Limpieza = 
+    <span id="positive">0</span> L × 100 / 
+    (<span id="total">0</span>) = 
+    <span id="final-percentage">0%</span>
+  </div>
+
+  <!-- Firmas -->
+  <div class="footer-signature">
+    <div class="signature-box">
+      <p>AYUDANTE LH</p>
+      <div id="firma1" class="editable" contenteditable="true" style="height: 60px; border: 1px solid #ccc;"></div>
+    </div>
+    <div class="signature-box">
+      <p>JEFE DE SERVICIO</p>
+      <div id="firma2" class="editable" contenteditable="true" style="height: 60px; border: 1px solid #ccc;"></div>
+    </div>
+  </div>
+
+  <!-- Botones -->
+  <div style="text-align: center; margin-top: 20px;">
+    <button class="btn" onclick="calcularPorcentaje()">Calcular Porcentaje</button>
+    <button class="btn btn-export" onclick="exportarAExcel()">Exportar a Excel</button>
+  </div>
+
+  <script>
+    const conceptos = [
+      "Archiveros", "Anaqueles", "autoclave", "Buro", "Bacinete", "Banco de altura",
+      "Bano personal", "Bote basura", "Bancas tadem", "Barandales", "Banco giratorios",
+      "Bascula para bebe", "Baño maria", "Bascula con estadimetro", "Bote camapana",
+      "Bombas de infusion", "Baumanometro portatil", "Camas", "Camillas", "Cunas",
+      "Cuna radiante", "Central de enfermeria", "Cortinas", "Cubeta de patada",
+      "Cestos de basura", "Camapana", "Carro de curaciones", "Carro porta expediante",
+      "Carro pasteur", "Casilleros", "Cespol", "Computadoras", "Carro care",
+      "carro de paro", "Carro amarillo", "Carro Contenedor", "Carro de limpieza (Negro )",
+      "Cuadros", "Credfenzas", "Centrigugas", "Espejos", "Escritorios", "Equipo electromedico",
+      "Escaleras", "Estinguidor", "Extractor de aire (rejilla)", "Elevadores",
+      "Limpieza de piso blando", "Filtro de campana", "Incubadora", "Jaboneras",
+      "Lampara de techo", "Lamapara chicote", "Lamapara de pared", "Lavabos",
+      "Lamapara de quirofano", "Lavado de piso duro", "limpieza setico",
+      "Lavabo central con trampa para yeso", "Mesa de exploracion", "Mesa de riñon",
+      "Mesa puente", "Mesa de expulsion", "Mesa mayo", "Mauina de anestesia",
+      "Mesa de operaciones", "Mesa peines", "Mesa de autopsias", "Monitores portatiles",
+      "Monitores de pared", "Mesas de trabajo", "Mamparas", "Marco de puerta", "Numeracion",
+      "orden de septico", "Paredes", "Puertas", "Persianas", "Pasillos", "Porta comodos",
+      "Porta frascos", "Porta sueros", "Regadera", "Reposet", "Red de frio", "Resonador",
+      "Sillas giratorias", "Silla de ruedas", "Torre cielitica", "Telefono", "Tarja",
+      "Transfer", "Torre de endoscopia", "Toma de oxigeno", "Tuberia visible", "Tripie",
+      "Techo", "Tomografo", "Ultrsasonido", "Vidrios", "Vestidores", "Vitrinas",
+      "Ventiladores", "Ventanillas", "Wc", "Zoclo"
+    ];
+
+    // Generar tabla con radio buttons
+    const tbody = document.querySelector('#tabla-conceptos tbody');
+    conceptos.forEach((concepto, idx) => {
+      const row = document.createElement('tr');
+      let celdasSemanas = '';
+      for (let semana = 1; semana <= 4; semana++) {
+        const name = `concepto_${idx}_semana_${semana}`;
+        celdasSemanas += `
+          <td>
+            <div class="radio-group">
+              <label class="radio-option"><input type="radio" name="${name}" value="L"> L</label>
+              <label class="radio-option"><input type="radio" name="${name}" value="X"> X</label>
+              <label class="radio-option"><input type="radio" name="${name}" value="S"> S</label>
+            </div>
+          </td>`;
+      }
+      row.innerHTML = `<th class="concepto">${concepto}</th>${celdasSemanas}`;
+      tbody.appendChild(row);
+    });
+
+    // Llenar fecha al hacer clic
+    function llenarFecha(celda) {
+      if (!celda.textContent.trim()) {
+        celda.textContent = new Date().toLocaleDateString('es-MX');
+      }
+    }
+
+    // Calcular porcentaje
+    function calcularPorcentaje() {
+      let L = 0, total = 0;
+      const inputs = document.querySelectorAll('#tabla-conceptos input[type="radio"]:checked');
+      inputs.forEach(input => {
+        const val = input.value;
+        if (val === 'L' || val === 'S') {
+          total++;
+          if (val === 'L') L++;
+        }
+      });
+
+      const porcentaje = total > 0 ? Math.round((L / total) * 100) : 0;
+      document.getElementById('positive').textContent = L;
+      document.getElementById('total').textContent = total;
+      document.getElementById('final-percentage').textContent = porcentaje + '%';
+      document.getElementById('avg-percentage').textContent = porcentaje + '%';
+
+      alert(`✅ Cálculo completado:\nL: ${L}\nS: ${total - L}\nTotal evaluados: ${total}\nPorcentaje: ${porcentaje}%`);
+    }
+
+    // Exportar a Excel
+    function exportarAExcel() {
+      const wb = XLSX.utils.book_new();
+
+      // Datos generales
+      const datosGenerales = [
+        ["Tipo y N° de Unidad", document.querySelector('table tr td:nth-child(2)').textContent],
+        ["Localidad", document.querySelector('table tr td:nth-child(6)').textContent],
+        ["Servicio", document.querySelector('table tr:nth-child(2) td:nth-child(2)').textContent],
+        ["Turno", document.querySelector('table tr:nth-child(2) td:nth-child(6)').textContent],
+        ["Área", document.querySelector('table tr:nth-child(3) td:nth-child(2)').textContent],
+        ["Responsable del Área", document.querySelector('table tr:nth-child(3) td:nth-child(6)').textContent],
+        ["Observaciones", document.getElementById('observaciones').value],
+        ["Firma Ayudante LH", document.getElementById('firma1').textContent],
+        ["Firma Jefe de Servicio", document.getElementById('firma2').textContent]
+      ];
+      const ws1 = XLSX.utils.aoa_to_sheet(datosGenerales);
+      XLSX.utils.book_append_sheet(wb, ws1, "Datos Generales");
+
+      // Fechas
+      const fechasData = [["Semana", "Fecha"]];
+      const semanas = ["1ª Inspección", "2ª Inspección", "3ª Inspección", "4ª Inspección"];
+      document.querySelectorAll('#inspecciones tr:nth-child(2) td').forEach((cell, i) => {
+        if (i < 4) fechasData.push([semanas[i], cell.textContent]);
+      });
+      const ws2 = XLSX.utils.aoa_to_sheet(fechasData);
+      XLSX.utils.book_append_sheet(wb, ws2, "Fechas");
+
+      // Conceptos
+      const conceptosData = [["Concepto", "1ª Semana", "2ª Semana", "3ª Semana", "4ª Semana"]];
+      document.querySelectorAll('#tabla-conceptos tbody tr').forEach(row => {
+        const concepto = row.querySelector('.concepto').textContent;
+        const valores = [];
+        for (let s = 1; s <= 4; s++) {
+          const checked = row.querySelector(`input[name$="semana_${s}"]:checked`);
+          valores.push(checked ? checked.value : '');
+        }
+        conceptosData.push([concepto, ...valores]);
+      });
+      const ws3 = XLSX.utils.aoa_to_sheet(conceptosData);
+      XLSX.utils.book_append_sheet(wb, ws3, "Conceptos");
+
+      // Descargar
+      XLSX.writeFile(wb, `Inspeccion_IMSS_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+  </script>
+
+</body>
+</html>
